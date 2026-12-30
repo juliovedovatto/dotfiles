@@ -21,11 +21,12 @@ _pm() {
 }
 
 # Runs a command via the detected package manager (e.g. `d` -> `_pm_exec run dev`).
-# Prefers bun directly when present; falls back to corepack for shimmed managers.
+# Runs bun and npm directly, so npm is always the one bundled with the active
+# Node version (.nvmrc). Uses corepack, when available, for pnpm and yarn.
 _pm_exec() {
   local pm=$(_pm)
-  if [[ "$pm" == bun ]]; then
-    bun "$@"
+  if [[ "$pm" == bun || "$pm" == npm ]]; then
+    "$pm" "$@"
   elif command -v corepack >/dev/null; then
     corepack "$pm" "$@"
   else
@@ -48,7 +49,7 @@ _pm_remove() {
       npm uninstall "$@"
       ;;
     yarn)
-      yarn remove "$@"
+      _pm_exec remove "$@"
       ;;
     *)
       echo "Unknown package manager: $pm" >&2
@@ -78,7 +79,7 @@ _pm_add() {
       npm install "$@"
       ;;
     yarn)
-      yarn add "$@"
+      _pm_exec add "$@"
       ;;
     *)
       echo "Unknown package manager: $pm" >&2
