@@ -40,14 +40,6 @@ eval "$(pyenv init - --no-rehash zsh)"
 # Apple Terminal: hide its name so oh-my-posh uses truecolor.
 [[ $TERM_PROGRAM == "Apple_Terminal" ]] && export TERM_PROGRAM=AppleTerminalTC
 eval "$(oh-my-posh init zsh --config "$HOME/.config/oh-my-posh/theme.json")"
-# Redraw the prompt when the window is resized, so its right side stays aligned.
-TRAPWINCH() {
-  if zle && (( $+functions[_omp_get_prompt] )); then
-    eval "$(_omp_get_prompt primary --eval)"
-    zle reset-prompt
-  fi
-}
-
 # ghost-complete misses window resizes while it starts, leaving the shell at the
 # wrong width. Copy the real size from the outer terminal before the first
 # prompt, then have ghost-complete re-read it once it has settled.
@@ -61,8 +53,6 @@ if [[ "$(ps -o comm= -p $PPID)" == *ghost-complete ]]; then
     for delay in 0.5 1; do
       sleep $delay
       [[ "$(ps -o comm= -p $PPID)" == *ghost-complete ]] && kill -WINCH $PPID
-      sleep 0.1
-      kill -WINCH $$  # redraw, in case the resize landed mid-prompt
     done
   ) </dev/null &>/dev/null &!
 fi
